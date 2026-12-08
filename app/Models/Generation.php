@@ -12,6 +12,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property string $id
+ * @property GenerationStatus $status
+ * @property ImageSize $size
+ * @property ImageQuality $quality
+ * @property list<string> $reference_images
+ * @property array{input_text_tokens: string, input_image_tokens: string, output_tokens: string, reasoning_tokens: string}|null $rates
+ * @property int $estimated_min_price_nanos
+ * @property int $estimated_max_price_nanos
+ * @property int|null $provider_cost_nanos
+ * @property int|null $price_nanos
+ */
 class Generation extends Model
 {
     /** @use HasFactory<GenerationFactory> */
