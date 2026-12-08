@@ -70,7 +70,11 @@ class SubmitGenerationTest extends TestCase
     public function test_an_accepted_generation_becomes_queued(): void
     {
         $generation = Generation::factory()->create();
-        $this->fakePixelforge(202, ['status' => 'queued', 'usage' => null] + $this->fixture('generation-succeeded'));
+        $this->fakePixelforge(202, [
+            'status' => 'queued',
+            'usage' => null,
+            'metadata' => ['generation_id' => $generation->id], // Pixelforge echoes the metadata we sent
+        ] + $this->fixture('generation-succeeded'));
 
         (new SubmitGenerationJob($generation))->handle(app(SubmitGeneration::class));
 

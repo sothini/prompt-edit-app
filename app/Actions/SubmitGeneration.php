@@ -10,15 +10,15 @@ use Illuminate\Support\Facades\DB;
 
 class SubmitGeneration
 {
-    public function __construct(private readonly PixelforgeClient $client) {}
+    public function __construct(
+        private readonly PixelforgeClient $client,
+        private readonly ApplyProviderUpdate $apply,
+    ) {}
 
-    /**
-     * Send a pending generation to Pixelforge. A RetryableException is left for the job to handle.
-     */
     public function handle(Generation $generation): void
     {
         if ($generation->status !== GenerationStatus::Pending) {
-            return; // already accepted (e.g. a webhook beat us to it): never submit twice
+            return;
         }
 
         try {
@@ -29,19 +29,7 @@ class SubmitGeneration
             return;
         }
 
-        DB::transaction(function () use ($generation, $result) {
-            $locked = Generation::query()->lockForUpdate()->findOrFail($generation->id);
-
-            $locked->provider_id ??= $result->id;
-            $locked->rates ??= $result->rates;
-            $locked->submitted_at ??= now();
-
-            if ($locked->status === GenerationStatus::Pending) {
-                $locked->status = GenerationStatus::Queued;
-            }
-
-            $locked->save();
-        });
+        $this->apply->handle($result);
     }
 
     public function fail(Generation $generation, string $code, string $message): void
