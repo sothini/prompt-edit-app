@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateGeneration;
+use App\Enums\GenerationStatus;
 use App\Enums\ImageQuality;
 use App\Enums\ImageSize;
 use App\Http\Requests\EstimateGenerationRequest;
 use App\Http\Requests\StoreGenerationRequest;
+use App\Models\Generation;
 use App\Models\User;
 use App\Pixelforge\PixelforgePricing;
 use App\Pricing\PriceCalculator;
@@ -20,6 +22,38 @@ use Inertia\Response;
 
 class GenerationController extends Controller
 {
+    public function index(#[CurrentUser()] User $user): Response
+    {
+        $generations = $user->generations()
+            ->latest()
+            ->paginate(12)
+            ->through(fn (Generation $generation) => [
+                'id' => $generation->id,
+                'prompt' => $generation->prompt,
+                'size' => $generation->size->label(),
+                'width' => $generation->size->width(),
+                'height' => $generation->size->height(),
+                'quality' => $generation->quality->label(),
+                'status' => $generation->status->value,
+                'estimatedMinNanos' => $generation->estimated_min_price_nanos,
+                'estimatedMaxNanos' => $generation->estimated_max_price_nanos,
+                'priceNanos' => $generation->price_nanos,
+                // Pixelforge image links die 24h after completion: don't render a broken image
+                'imageUrl' => $generation->image_url_expires_at?->isFuture() ? $generation->image_url : null,
+                'imageExpired' => $generation->image_url !== null && ! $generation->image_url_expires_at?->isFuture(),
+                'error' => $generation->error_message,
+                'createdAt' => $generation->created_at?->toIso8601String(),
+            ]);
+
+        return Inertia::render('generations/Index', [
+            'generations' => $generations,
+            // The page polls only while something is still running
+            'hasActive' => $user->generations()
+                ->whereNotIn('status', [GenerationStatus::Succeeded, GenerationStatus::Failed])
+                ->exists(),
+        ]);
+    }
+
     public function create(): Response
     {
         return Inertia::render('generations/Create', [
@@ -57,7 +91,7 @@ class GenerationController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Generation submitted.']);
 
-        return to_route('generations.create');
+        return to_route('generations.index');
     }
 
     public function estimate(

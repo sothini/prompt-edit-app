@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\GenerationStatus;
 use App\Enums\ImageQuality;
 use App\Enums\ImageSize;
+use Carbon\CarbonImmutable;
 use Database\Factories\GenerationFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,6 +24,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $estimated_max_price_nanos
  * @property int|null $provider_cost_nanos
  * @property int|null $price_nanos
+ * @property CarbonImmutable|null $image_url_expires_at
+ * @property CarbonImmutable|null $submitted_at
+ * @property CarbonImmutable|null $completed_at
  */
 class Generation extends Model
 {

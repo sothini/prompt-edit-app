@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid, Sparkles } from '@lucide/vue';
+import {
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    Sparkles,
+    History,
+} from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -16,7 +22,10 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
-import { create as generate } from '@/actions/App/Http/Controllers/GenerationController';
+import {
+    create as generate,
+    index as history,
+} from '@/actions/App/Http/Controllers/GenerationController';
 
 const mainNavItems: NavItem[] = [
     {
@@ -25,6 +34,7 @@ const mainNavItems: NavItem[] = [
         icon: LayoutGrid,
     },
     { title: 'Generate', href: generate(), icon: Sparkles },
+    { title: 'History', href: history(), icon: History },
 ];
 
 const footerNavItems: NavItem[] = [

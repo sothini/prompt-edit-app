@@ -45,7 +45,7 @@ class SubmitGenerationTest extends TestCase
                 'quality' => 'high',
                 'reference_images' => ['https://example.com/a.png', 'https://example.com/b.png'],
             ])
-            ->assertRedirect(route('generations.create'));
+            ->assertRedirect(route('generations.index'));
 
         $generation = $user->generations()->sole();
         $this->assertSame(GenerationStatus::Pending, $generation->status);
