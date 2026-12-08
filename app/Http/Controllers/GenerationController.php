@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreateGeneration;
 use App\Enums\ImageQuality;
 use App\Enums\ImageSize;
 use App\Http\Requests\EstimateGenerationRequest;
 use App\Http\Requests\StoreGenerationRequest;
+use App\Models\User;
 use App\Pixelforge\PixelforgePricing;
 use App\Pricing\PriceCalculator;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
@@ -36,10 +39,25 @@ class GenerationController extends Controller
         ]);
     }
 
-    public function store(StoreGenerationRequest $request): RedirectResponse
+    public function store(StoreGenerationRequest $request, #[CurrentUser()] User $user, CreateGeneration $create): RedirectResponse
     {
-        // Step 5: create the generation and dispatch the submit job.
-        return back();
+        try {
+            $create->handle(
+                $user,
+                $request->string('prompt')->value(),
+                ImageSize::from($request->string('size')->value()),
+                ImageQuality::from($request->string('quality')->value()),
+                array_values($request->collect('reference_images')->map(fn ($url) => (string) $url)->all()),
+            );
+        } catch (ConnectionException|RequestException) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Pricing is unavailable right now, so nothing was submitted. Please try again.']);
+
+            return back();
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Generation submitted.']);
+
+        return to_route('generations.create');
     }
 
     public function estimate(

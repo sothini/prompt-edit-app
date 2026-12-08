@@ -76,7 +76,15 @@ function referenceError(index: number): string | undefined {
 }
 
 function submit(): void {
-    form.post(store.url(), { preserveScroll: true });
+    form.transform((data) => ({
+        ...data,
+        reference_images: data.reference_images.filter(
+            (url) => url.trim() !== '',
+        ),
+    })).post(store.url(), {
+        preserveScroll: true,
+        onSuccess: () => form.reset(),
+    });
 }
 
 type TokenRange = { min: number; max: number };
