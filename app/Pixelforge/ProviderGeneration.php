@@ -6,6 +6,21 @@ use App\Enums\GenerationStatus;
 use App\Pricing\TokenUsage;
 use Carbon\CarbonImmutable;
 
+/**
+ * A generation as Pixelforge returns it (POST/GET /generations and webhook data.object).
+ *
+ * @phpstan-type GenerationPayload array{
+ *     id: string,
+ *     status: string,
+ *     metadata: array<string, string>,
+ *     rates: array{input_text_tokens: string, input_image_tokens: string, output_tokens: string, reasoning_tokens: string},
+ *     usage: array{input_text_tokens: int, input_image_tokens: int, output_tokens: int, reasoning_tokens: int}|null,
+ *     image_url: string|null,
+ *     image_url_expires_at: string|null,
+ *     error: array{code: string, message: string}|null,
+ *     completed_at: string|null,
+ * }
+ */
 final readonly class ProviderGeneration
 {
     /**
@@ -25,17 +40,7 @@ final readonly class ProviderGeneration
     ) {}
 
     /**
-     * @param  array{
-     *     id: string,
-     *     status: string,
-     *     metadata: array<string, string>,
-     *     rates: array{input_text_tokens: string, input_image_tokens: string, output_tokens: string, reasoning_tokens: string},
-     *     usage: array{input_text_tokens: int, input_image_tokens: int, output_tokens: int, reasoning_tokens: int}|null,
-     *     image_url: string|null,
-     *     image_url_expires_at: string|null,
-     *     error: array{code: string, message: string}|null,
-     *     completed_at: string|null,
-     * }  $data
+     * @param  GenerationPayload  $data
      */
     public static function fromApi(array $data): self
     {
